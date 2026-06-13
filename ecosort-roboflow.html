@@ -1,0 +1,1645 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EcoSort Astana</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    :root {
+      --bg: #f5f7f2;
+      --panel: #ffffff;
+      --ink: #17211b;
+      --muted: #66746b;
+      --line: #dce5dd;
+      --green: #1f8f55;
+      --green-2: #5cad67;
+      --amber: #d99b20;
+      --red: #c94b42;
+      --blue: #2f73b7;
+      --violet: #7960bd;
+      --shadow: 0 16px 34px rgba(23, 33, 27, .09);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+    }
+
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 250px minmax(0, 1fr);
+    }
+
+    .sidebar {
+      background: #12251a;
+      color: #f6fff8;
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 23px;
+      font-weight: 900;
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #8bd15a, #22a066);
+      color: #112318;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.22), 0 8px 18px rgba(0,0,0,.18);
+    }
+
+    .logo svg {
+      width: 31px;
+      height: 31px;
+      display: block;
+    }
+
+    .nav {
+      display: grid;
+      gap: 8px;
+    }
+
+    .nav button {
+      border: 0;
+      border-radius: 8px;
+      color: #dceee0;
+      background: transparent;
+      padding: 12px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav button.active,
+    .nav button:hover {
+      color: #fff;
+      background: rgba(255,255,255,.1);
+    }
+
+    .side-card {
+      margin-top: auto;
+      padding: 15px;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 8px;
+      color: #d7e9dc;
+      line-height: 1.45;
+    }
+
+    main {
+      padding: 26px;
+      display: grid;
+      gap: 20px;
+      align-content: start;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(30px, 4.5vw, 48px);
+      line-height: 1.03;
+      letter-spacing: 0;
+    }
+
+    h2, h3 { margin: 0; letter-spacing: 0; }
+    h2 { font-size: 22px; }
+    h3 { font-size: 17px; }
+
+    p { line-height: 1.5; }
+
+    .sub {
+      margin: 8px 0 0;
+      color: var(--muted);
+      max-width: 820px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--green);
+      padding: 10px 14px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .page { display: none; }
+    .page.active {
+      display: grid;
+      gap: 20px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(320px, 1fr) minmax(280px, .75fr);
+      gap: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-pad { padding: 18px; }
+
+    .panel-head {
+      padding: 18px 18px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hero {
+      min-height: 430px;
+      display: grid;
+      grid-template-columns: 1fr .9fr;
+      align-items: stretch;
+      overflow: hidden;
+    }
+
+    .hero-copy {
+      padding: 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+    }
+
+    .hero-visual {
+      min-height: 360px;
+      background:
+        radial-gradient(circle at 52% 35%, rgba(255,255,255,.56), transparent 22%),
+        linear-gradient(145deg, #dfeadb, #f7faf2);
+      position: relative;
+    }
+
+    .hero-bag {
+      position: absolute;
+      width: 66%;
+      height: 72%;
+      left: 17%;
+      top: 14%;
+      border-radius: 32px 32px 52px 52px;
+      background: rgba(255,255,255,.76);
+      border: 2px solid rgba(23,33,27,.12);
+      box-shadow: inset 0 -30px 70px rgba(23,33,27,.08);
+    }
+
+    .shape {
+      position: absolute;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 900;
+      color: #fff;
+      text-align: center;
+      padding: 8px;
+    }
+
+    .s1 { width: 120px; height: 62px; left: 22%; top: 28%; background: #d8b322; transform: rotate(-18deg); }
+    .s2 { width: 86px; height: 86px; right: 24%; top: 30%; background: #e7dbc5; color: #69533a; }
+    .s3 { width: 104px; height: 74px; left: 39%; bottom: 25%; background: #6d4b35; }
+    .s4 { width: 96px; height: 62px; right: 15%; bottom: 22%; border-radius: 8px; background: #c8b68f; color: #4e3f2d; }
+    .s5 { width: 98px; height: 62px; left: 23%; bottom: 18%; border-radius: 10px; background: #4f86c7; }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      min-height: 44px;
+      padding: 11px 14px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .btn.primary {
+      background: var(--green);
+      color: #fff;
+      border-color: var(--green);
+    }
+
+    .btn.red {
+      color: #fff;
+      background: var(--red);
+      border-color: var(--red);
+    }
+
+    .btn:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .stat {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      background: #fbfdfb;
+    }
+
+    .stat b {
+      display: block;
+      font-size: 28px;
+      color: var(--green);
+      margin-bottom: 4px;
+    }
+
+    .mapbox {
+      min-height: 430px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      position: relative;
+      overflow: hidden;
+      background: #edf5ef;
+    }
+
+    .mapbox .leaflet-container {
+      width: 100%;
+      min-height: 430px;
+      font: inherit;
+    }
+
+    .leaflet-popup-content { line-height: 1.45; }
+
+    .place-list, .partner-list, .reward-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .list-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 13px;
+      display: grid;
+      gap: 7px;
+      background: #fff;
+    }
+
+    .list-card.active {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(31,143,85,.13);
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .chip {
+      border-radius: 999px;
+      background: #eef5ef;
+      color: #315640;
+      padding: 5px 9px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .chip.red { background: #fff0ee; color: var(--red); }
+    .chip.blue { background: #edf4ff; color: var(--blue); }
+    .chip.amber { background: #fff6df; color: #7a5310; }
+
+    .camera-layout {
+      display: grid;
+      grid-template-columns: minmax(320px, 1.1fr) minmax(280px, .9fr);
+      gap: 18px;
+    }
+
+    .stage {
+      margin: 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      min-height: 460px;
+      background: #edf3ed;
+      position: relative;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    video, canvas, .preview-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      background: #101811;
+    }
+
+    #analysisCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      background: transparent;
+    }
+
+    .empty-state {
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+      max-width: 460px;
+    }
+
+    .upload {
+      border: 1px dashed #aab8ad;
+      border-radius: 8px;
+      padding: 16px;
+      display: grid;
+      gap: 10px;
+      background: #fbfdfb;
+    }
+
+    .hidden { display: none !important; }
+
+    .result-list {
+      display: grid;
+      gap: 9px;
+    }
+
+    .result-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      border-bottom: 1px solid var(--line);
+      padding: 10px 0;
+      align-items: center;
+    }
+
+    .ok { color: var(--green); font-weight: 900; }
+    .warn { color: var(--amber); font-weight: 900; }
+    .bad { color: var(--red); font-weight: 900; }
+
+    .tip {
+      border-left: 5px solid var(--amber);
+      background: #fff8e7;
+      color: #604412;
+      padding: 13px 14px;
+      border-radius: 8px;
+      line-height: 1.45;
+    }
+
+    .success {
+      border-left: 5px solid var(--green);
+      background: #eef8f1;
+      color: #1b5634;
+      padding: 13px 14px;
+      border-radius: 8px;
+      line-height: 1.45;
+    }
+
+    .bar {
+      height: 10px;
+      background: #edf2ed;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar i {
+      display: block;
+      height: 100%;
+      width: var(--value, 50%);
+      background: linear-gradient(90deg, var(--green), #8abe55);
+      border-radius: inherit;
+    }
+
+    .shop-card {
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      gap: 13px;
+      align-items: center;
+    }
+
+    .shop-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 900;
+      background: var(--green);
+    }
+
+    .shop-icon.blue { background: var(--blue); }
+    .shop-icon.amber { background: var(--amber); color: #2a210d; }
+    .shop-icon.violet { background: var(--violet); }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+
+    .field.full { grid-column: 1 / -1; }
+
+    .field label {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 11px 12px;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .field textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .segmented button {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fff;
+      font-weight: 900;
+    }
+
+    .segmented button.active {
+      border-color: var(--green);
+      background: #eef8f1;
+      color: var(--green);
+    }
+
+    @media (max-width: 1020px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2, .camera-layout, .hero { grid-template-columns: 1fr; }
+      .topbar { flex-direction: column; }
+      .badge { white-space: normal; }
+    }
+
+    @media (max-width: 640px) {
+      main { padding: 15px; }
+      .sidebar { padding: 16px; }
+      .nav { grid-template-columns: 1fr; }
+      .hero-copy { padding: 22px; }
+      .hero-visual { min-height: 300px; }
+      .grid-3, .stat-grid { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .stage { min-height: 330px; margin: 14px; }
+      .panel-head { align-items: flex-start; flex-direction: column; }
+      .s1 { width: 92px; height: 52px; }
+      .s2 { width: 66px; height: 66px; }
+      .s3 { width: 82px; height: 62px; }
+      .s4 { width: 76px; height: 54px; }
+      .s5 { width: 78px; height: 54px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 64 64" role="img">
+            <path d="M47 17c-8 0-17 5-20 14 9 1 17-2 23-10" fill="none" stroke="#11331f" stroke-width="5" stroke-linecap="round"/>
+            <path d="M47 17c-2 11-9 19-20 20-2-12 8-22 20-20Z" fill="#f5fff2"/>
+            <path d="M19 42c-6-7-5-18 2-25M19 42h-8M45 44c-7 6-18 5-25-2M45 44v8M44 20c7 6 8 17 2 25M44 20h8" fill="none" stroke="#11331f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span>EcoSort</span>
+      </div>
+      <nav class="nav" aria-label="Разделы приложения">
+        <button class="active" data-tab="home">Главная</button>
+        <button data-tab="places">Сады и теплицы</button>
+        <button data-tab="camera">Камера и AI</button>
+        <button data-tab="points">Баллы</button>
+        <button data-tab="partners">Партнёры</button>
+        <button data-tab="join">Стать партнёром</button>
+      </nav>
+      <div class="side-card">
+        Сегодня через EcoSort собрано <strong id="sideToday">426 кг</strong> органики.
+      </div>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <div>
+          <h1 id="pageTitle">EcoSort Astana</h1>
+          <p class="sub" id="pageSubtitle">Рабочий прототип приложения для сбора органических отходов: фото, анализ, пункты приёма, баллы и партнёры.</p>
+        </div>
+        <div class="badge" id="pointsBadge">Баллы: 2840</div>
+      </div>
+
+      <section class="page active" id="home">
+        <div class="panel hero">
+          <div class="hero-copy">
+            <div>
+              <h2>Органика из квартир не должна ехать на полигон</h2>
+              <p class="sub">EcoSort помогает жителям Астаны проверить отходы перед сдачей, найти ближайший пункт приёма и получать баллы у экопартнёров.</p>
+            </div>
+            <div class="actions">
+              <button class="btn primary" data-go="camera">Открыть камеру</button>
+              <button class="btn" data-go="places">Найти пункт</button>
+            </div>
+          </div>
+          <div class="hero-visual" aria-label="Пакет с органическими отходами">
+            <div class="hero-bag"></div>
+            <div class="shape s1">кожура</div>
+            <div class="shape s2">скорлупа</div>
+            <div class="shape s3">кофе</div>
+            <div class="shape s4">бумага</div>
+            <div class="shape s5">пластик</div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="panel panel-pad">
+            <h3>AI-анализ</h3>
+            <p class="sub">Камера или фото из галереи. Модель EcoSort рисует рамки и считает органику, сухую фракцию и примеси.</p>
+          </div>
+          <div class="panel panel-pad">
+            <h3>Маршрут сдачи</h3>
+            <p class="sub">Пункты приёма с расстоянием, режимом работы, требованиями и баллами за сдачу.</p>
+          </div>
+          <div class="panel panel-pad">
+            <h3>Баллы и скидки</h3>
+            <p class="sub">Сдавайте органику и тратьте баллы в экошопах, магазинах компоста и товаров для растений.</p>
+          </div>
+        </div>
+
+        <div class="panel panel-pad">
+          <h2>Живая статистика</h2>
+          <div class="stat-grid" style="margin-top: 14px;">
+            <div class="stat"><b id="homeToday">426 кг</b><span>собрано сегодня</span></div>
+            <div class="stat"><b id="homeWeek">3.7 т</b><span>собрано за неделю</span></div>
+            <div class="stat"><b id="homeSaved">12.4 т</b><span>не попало на полигон</span></div>
+            <div class="stat"><b id="homeCompost">6.1 т</b><span>потенциального компоста</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="places">
+        <div class="grid-2">
+          <div class="panel panel-pad">
+            <h2>Сады, огороды и теплицы в Астане</h2>
+            <p class="sub">Выберите место, чтобы увидеть телефон, какую органику принимают и сколько баллов начисляют.</p>
+            <div class="mapbox" style="margin-top: 14px;">
+              <div id="astanaMap"></div>
+            </div>
+          </div>
+          <div class="panel panel-pad">
+            <h2>Кто принимает органику</h2>
+            <div class="place-list" id="placeList" style="margin-top: 14px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="camera">
+        <div class="camera-layout">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Камера и AI-анализ</h2>
+                <p class="sub">Сделайте снимок или загрузите фото из галереи. AI-модель EcoSort проверит отходы и покажет результат.</p>
+              </div>
+              <span class="chip blue" id="modelStatus">AI-фильтр компост-фото</span>
+            </div>
+
+            <div class="stage" id="stage">
+              <div class="empty-state" id="emptyState">
+                Фото ещё не выбрано. Откройте камеру, загрузите снимок или нажмите "Демо-фото".
+              </div>
+              <video id="video" autoplay playsinline muted class="hidden"></video>
+              <canvas id="photoCanvas" class="hidden"></canvas>
+              <canvas id="analysisCanvas"></canvas>
+            </div>
+
+            <div class="actions" style="padding: 0 18px 18px;">
+              <button class="btn primary" id="startCameraBtn">Включить камеру</button>
+              <button class="btn" id="captureBtn" disabled>Сделать фото</button>
+              <label class="btn" for="fileInput">Фото из галереи</label>
+              <input class="hidden" id="fileInput" type="file" accept="image/*">
+              <button class="btn" id="demoBtn">Демо-фото</button>
+              <button class="btn red" id="stopCameraBtn" disabled>Выключить</button>
+            </div>
+          </div>
+
+          <div class="panel panel-pad">
+            <h2>Результат анализа</h2>
+            <p class="sub" id="analysisSummary">Здесь появятся найденные объекты, баллы уверенности и совет по компостному балансу.</p>
+            <div class="result-list" id="resultList" style="margin-top: 14px;"></div>
+            <div id="balanceTip" class="tip" style="margin-top: 14px;">Для компоста нужна органика плюс немного сухой фракции: бумага без глянца, листья или картон.</div>
+            <div class="actions" style="margin-top: 14px;">
+              <button class="btn primary" id="submitWasteBtn" disabled>Сдать и получить баллы</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="points">
+        <div class="grid-2">
+          <div class="panel panel-pad">
+            <h2>Ваши баллы</h2>
+            <div class="stat-grid" style="margin-top: 14px;">
+              <div class="stat"><b id="pointsTotal">2840</b><span>доступно сейчас</span></div>
+              <div class="stat"><b id="userKg">48 кг</b><span>органики сдано вами</span></div>
+              <div class="stat"><b id="userCompost">24 кг</b><span>потенциального компоста</span></div>
+              <div class="stat"><b id="streak">6</b><span>сдач подряд</span></div>
+            </div>
+            <div style="margin-top: 16px;">
+              <div class="result-row"><span>Цель месяца: 70 кг органики</span><strong id="monthGoalText">69%</strong></div>
+              <div class="bar"><i id="monthGoalBar"></i></div>
+            </div>
+          </div>
+
+          <div class="panel panel-pad">
+            <h2>Обменять баллы</h2>
+            <div class="reward-list" id="rewardList" style="margin-top: 14px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="partners">
+        <div class="panel panel-pad">
+          <h2>Экошопы и партнёры</h2>
+          <p class="sub">Места, где можно закупиться экологичными товарами или потратить баллы EcoSort.</p>
+        </div>
+        <div class="grid-2">
+          <div class="panel panel-pad">
+            <h2>Магазины</h2>
+            <div class="partner-list" id="partnerList" style="margin-top: 14px;"></div>
+          </div>
+          <div class="panel panel-pad">
+            <h2>Что можно купить</h2>
+            <div class="stat-grid" style="margin-top: 14px;">
+              <div class="stat"><b>15%</b><span>скидка на компост</span></div>
+              <div class="stat"><b>10%</b><span>скидка на эко-средства</span></div>
+              <div class="stat"><b>2x</b><span>баллы за многоразовые товары</span></div>
+              <div class="stat"><b>0 тг</b><span>консультация по домашним растениям</span></div>
+            </div>
+            <div class="success" style="margin-top: 14px;">Партнёрская сеть в прототипе заполнена примерными точками. Для запуска нужно заменить их реальными партнёрами и договорами.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="join">
+        <div class="panel panel-pad">
+          <h2>Стать партнёром EcoSort</h2>
+          <p class="sub">Выберите тип партнёрства. После регистрации новая организация сразу появится либо в списке экошопов, либо на карте садов и теплиц.</p>
+          <div class="segmented">
+            <button class="active" data-partner-mode="shop">Давать скидки за баллы</button>
+            <button data-partner-mode="receiver">Принимать компост</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <form class="panel panel-pad" id="shopForm">
+            <h2>Регистрация экошопа</h2>
+            <div class="form-grid" style="margin-top: 14px;">
+              <div class="field">
+                <label for="shopName">Название</label>
+                <input id="shopName" required placeholder="Например, Eco Home Astana">
+              </div>
+              <div class="field">
+                <label for="shopPhone">Телефон</label>
+                <input id="shopPhone" required placeholder="+7 701 000 00 00">
+              </div>
+              <div class="field">
+                <label for="shopAddress">Адрес</label>
+                <input id="shopAddress" required placeholder="Район, улица, дом">
+              </div>
+              <div class="field">
+                <label for="shopOffer">Скидка за баллы</label>
+                <input id="shopOffer" required placeholder="10% за 800 баллов">
+              </div>
+              <div class="field full">
+                <label for="shopKind">Что продаёте</label>
+                <input id="shopKind" required placeholder="Эко-средства, многоразовые товары, товары для растений">
+              </div>
+            </div>
+            <div class="actions" style="margin-top: 14px;">
+              <button class="btn primary" type="submit">Зарегистрировать экошоп</button>
+            </div>
+          </form>
+
+          <form class="panel panel-pad hidden" id="receiverForm">
+            <h2>Регистрация сада, огорода или теплицы</h2>
+            <div class="form-grid" style="margin-top: 14px;">
+              <div class="field">
+                <label for="receiverName">Название</label>
+                <input id="receiverName" required placeholder="Например, Теплица Green Astana">
+              </div>
+              <div class="field">
+                <label for="receiverPhone">Телефон</label>
+                <input id="receiverPhone" required placeholder="+7 777 000 00 00">
+              </div>
+              <div class="field">
+                <label for="receiverArea">Район</label>
+                <input id="receiverArea" required placeholder="Есиль, Алматы, Сарыарка...">
+              </div>
+              <div class="field">
+                <label for="receiverPoints">Баллы за сдачу</label>
+                <input id="receiverPoints" required type="number" min="10" max="1000" value="150">
+              </div>
+              <div class="field">
+                <label for="receiverHours">Время приёма</label>
+                <input id="receiverHours" required placeholder="10:00-18:00">
+              </div>
+              <div class="field">
+                <label for="receiverDistance">Расстояние</label>
+                <input id="receiverDistance" required placeholder="3.5 км">
+              </div>
+              <div class="field full">
+                <label for="receiverAccepts">Какую органику принимаете</label>
+                <textarea id="receiverAccepts" required placeholder="Овощные и фруктовые очистки, яичная скорлупа, кофейная гуща, листья, бумага без глянца"></textarea>
+              </div>
+            </div>
+            <div class="actions" style="margin-top: 14px;">
+              <button class="btn primary" type="submit">Добавить на карту</button>
+            </div>
+          </form>
+
+          <div class="panel panel-pad">
+            <h2>Что произойдёт после регистрации</h2>
+            <div class="result-list" style="margin-top: 14px;">
+              <div class="result-row"><span>Экошоп</span><span class="ok">появится во вкладке партнёров</span></div>
+              <div class="result-row"><span>Сад / теплица / огород</span><span class="ok">появится на карте приёма</span></div>
+              <div class="result-row"><span>Телефон и условия</span><span class="ok">будут видны пользователям</span></div>
+            </div>
+            <div class="success" id="joinMessage" style="margin-top: 14px;">Форма готова к заполнению.</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const roboflowConfig = {
+      apiUrl: "https://serverless.roboflow.com",
+      apiKey: "ecI0daAEiMFX0INUWno2",
+      model: "ecosort-prjtt",
+      version: "1",
+      confidence: Number(urlParams.get("rf_confidence")) || 25
+    };
+
+    const state = {
+      points: Number(localStorage.getItem("ecosort_points")) || 2840,
+      userKg: Number(localStorage.getItem("ecosort_user_kg")) || 48,
+      streak: Number(localStorage.getItem("ecosort_streak")) || 6,
+      selectedPlace: 0,
+      partnerMode: "shop",
+      stream: null,
+      lastDetections: [],
+      analysisRejected: false,
+      map: null,
+      mapMarkers: []
+    };
+
+    const defaultPlaces = [
+      { name: "Теплица Green Astana", area: "Есиль", distance: "1.2 км", hours: "09:00-20:00", phone: "+7 701 214 55 10", points: 160, lat: 51.1284, lng: 71.4302, accepts: "овощные и фруктовые очистки, яичная скорлупа, кофейная гуща, листья" },
+      { name: "Сад Ботанический двор", area: "Левый берег", distance: "2.8 км", hours: "10:00-18:30", phone: "+7 777 640 18 22", points: 130, lat: 51.1057, lng: 71.4141, accepts: "растительная органика, бумага без глянца, картон, сухие листья" },
+      { name: "Огород Сарыарка Community", area: "Сарыарка", distance: "4.1 км", hours: "сб-вс 11:00-17:00", phone: "+7 705 319 44 08", points: 190, lat: 51.1801, lng: 71.3982, accepts: "пищевые отходы без мяса, молочки, масла и пластика" },
+      { name: "Городская теплица Алматы", area: "Алматы", distance: "5.4 км", hours: "08:00-19:00", phone: "+7 701 902 70 33", points: 110, lat: 51.1433, lng: 71.4907, accepts: "овощные очистки, чай, кофейная гуща, измельчённая скорлупа" }
+    ];
+
+    const storedPlaces = JSON.parse(localStorage.getItem("ecosort_places") || "[]");
+    const places = [...defaultPlaces, ...storedPlaces];
+
+    const defaultPartners = [
+      { name: "EcoMarket Astana", icon: "EA", kind: "экошоп", offer: "10% за 900 баллов", address: "пр. Кабанбай Батыра, 46", color: "" },
+      { name: "GreenBox", icon: "GB", kind: "товары без пластика", offer: "15% на многоразовые наборы", address: "ТРЦ Mega Silk Way", color: "blue" },
+      { name: "Compost Store", icon: "CS", kind: "компост и удобрения", offer: "мешок компоста за 1200 баллов", address: "ул. Бейбитшилик, 25", color: "amber" },
+      { name: "Plant Lab", icon: "PL", kind: "растения и грунты", offer: "бесплатная пересадка за 700 баллов", address: "район Есиль", color: "violet" }
+    ];
+
+    const storedPartners = JSON.parse(localStorage.getItem("ecosort_partners") || "[]");
+    const partners = [...defaultPartners, ...storedPartners];
+
+    const rewards = [
+      { title: "Скидка 10% в EcoMarket Astana", cost: 900 },
+      { title: "Компост для домашних растений", cost: 1200 },
+      { title: "Многоразовые мешочки GreenBox", cost: 1500 },
+      { title: "Консультация Plant Lab", cost: 700 }
+    ];
+
+    const pageText = {
+      home: ["EcoSort Astana", "Рабочий прототип приложения для сбора органических отходов: фото, анализ, пункты приёма, баллы и партнёры."],
+      places: ["Сады и теплицы", "Карта местных садов, огородов и теплиц, которые готовы принимать органику."],
+      camera: ["Камера и AI-анализ", "Сделайте фото или загрузите снимок из галереи, чтобы получить разметку и совет."],
+      points: ["Баллы", "Личная статистика, прогресс и обмен баллов у партнёров EcoSort."],
+      partners: ["Партнёры", "Экошопы и магазины, где можно получить скидки или купить полезные товары."],
+      join: ["Стать партнёром", "Регистрация экошопов и местных садов, огородов или теплиц."]
+    };
+
+    const tabs = document.querySelectorAll(".nav button[data-tab]");
+    const pages = document.querySelectorAll(".page");
+    const pageTitle = document.getElementById("pageTitle");
+    const pageSubtitle = document.getElementById("pageSubtitle");
+    const pointsBadge = document.getElementById("pointsBadge");
+    const video = document.getElementById("video");
+    const photoCanvas = document.getElementById("photoCanvas");
+    const analysisCanvas = document.getElementById("analysisCanvas");
+    const emptyState = document.getElementById("emptyState");
+    const startCameraBtn = document.getElementById("startCameraBtn");
+    const captureBtn = document.getElementById("captureBtn");
+    const stopCameraBtn = document.getElementById("stopCameraBtn");
+    const fileInput = document.getElementById("fileInput");
+    const demoBtn = document.getElementById("demoBtn");
+    const resultList = document.getElementById("resultList");
+    const analysisSummary = document.getElementById("analysisSummary");
+    const balanceTip = document.getElementById("balanceTip");
+    const submitWasteBtn = document.getElementById("submitWasteBtn");
+    const modelStatus = document.getElementById("modelStatus");
+
+    function hasRoboflowConfig() {
+      return Boolean(roboflowConfig.apiKey && roboflowConfig.model && roboflowConfig.version);
+    }
+
+    function updateModelStatus(message) {
+      if (message) {
+        modelStatus.textContent = message;
+        return;
+      }
+      modelStatus.textContent = hasRoboflowConfig()
+        ? "Roboflow EcoSort"
+        : "AI-фильтр компост-фото";
+    }
+
+    function switchTab(tab) {
+      tabs.forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tab));
+      pages.forEach(page => page.classList.toggle("active", page.id === tab));
+      pageTitle.textContent = pageText[tab][0];
+      pageSubtitle.textContent = pageText[tab][1];
+    }
+
+    tabs.forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+    document.querySelectorAll("[data-go]").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.go));
+    });
+
+    function updateStats() {
+      localStorage.setItem("ecosort_points", String(state.points));
+      localStorage.setItem("ecosort_user_kg", String(state.userKg));
+      localStorage.setItem("ecosort_streak", String(state.streak));
+
+      pointsBadge.textContent = `Баллы: ${state.points}`;
+      document.getElementById("pointsTotal").textContent = state.points;
+      document.getElementById("userKg").textContent = `${state.userKg} кг`;
+      document.getElementById("userCompost").textContent = `${Math.round(state.userKg * .5)} кг`;
+      document.getElementById("streak").textContent = state.streak;
+      const goal = Math.min(100, Math.round(state.userKg / 70 * 100));
+      document.getElementById("monthGoalText").textContent = `${goal}%`;
+      document.getElementById("monthGoalBar").style.setProperty("--value", `${goal}%`);
+    }
+
+    function renderPlaces() {
+      renderMapPins();
+      const list = document.getElementById("placeList");
+      list.innerHTML = places.map((place, index) => `
+        <button class="list-card ${index === state.selectedPlace ? "active" : ""}" data-place="${index}">
+          <strong>${place.name}</strong>
+          <span class="meta"><span>${place.area}</span><span>${place.distance}</span><span>${place.hours}</span></span>
+          <span class="meta"><span class="chip blue">${place.phone}</span><span class="chip">+${place.points} баллов</span></span>
+          <span class="chip amber">${place.accepts}</span>
+        </button>
+      `).join("");
+      list.querySelectorAll("[data-place]").forEach(card => {
+        card.addEventListener("click", () => {
+          state.selectedPlace = Number(card.dataset.place);
+          renderPlaces();
+        });
+      });
+    }
+
+    function initAstanaMap() {
+      if (state.map || !window.L) return;
+      const mapEl = document.getElementById("astanaMap");
+      if (!mapEl) return;
+      state.map = L.map(mapEl, {
+        scrollWheelZoom: false
+      }).setView([51.1282, 71.4304], 12);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap"
+      }).addTo(state.map);
+    }
+
+    function placeCoordinates(place, index) {
+      if (place.lat && place.lng) return [Number(place.lat), Number(place.lng)];
+      const byArea = {
+        "есиль": [51.1169, 71.4228],
+        "сарыарка": [51.1830, 71.4100],
+        "алматы": [51.1430, 71.4920],
+        "левый берег": [51.1085, 71.4180]
+      };
+      const base = byArea[String(place.area || "").trim().toLowerCase()] || [51.1282, 71.4304];
+      const offset = (index % 6 - 2.5) * 0.006;
+      return [base[0] + offset, base[1] - offset];
+    }
+
+    function renderMapPins() {
+      initAstanaMap();
+      if (!state.map) return;
+      state.mapMarkers.forEach(marker => marker.remove());
+      state.mapMarkers = [];
+      places.forEach((place, index) => {
+        const marker = L.marker(placeCoordinates(place, index)).addTo(state.map);
+        marker.bindPopup(`
+          <strong>${place.name}</strong><br>
+          ${place.area} · ${place.hours}<br>
+          ${place.phone}<br>
+          +${place.points} баллов
+        `);
+        marker.on("click", () => {
+          state.selectedPlace = index;
+          renderPlaces();
+        });
+        state.mapMarkers.push(marker);
+      });
+      const selected = places[state.selectedPlace];
+      if (selected) {
+        const coords = placeCoordinates(selected, state.selectedPlace);
+        state.map.setView(coords, Math.max(state.map.getZoom(), 12), { animate: true });
+        state.mapMarkers[state.selectedPlace]?.openPopup();
+      }
+      setTimeout(() => state.map.invalidateSize(), 0);
+    }
+
+    function renderPartners() {
+      document.getElementById("partnerList").innerHTML = partners.map(shop => `
+        <div class="list-card shop-card">
+          <div class="shop-icon ${shop.color}">${shop.icon}</div>
+          <div>
+            <strong>${shop.name}</strong>
+            <div class="meta"><span>${shop.kind}</span><span>${shop.address}</span>${shop.phone ? `<span>${shop.phone}</span>` : ""}</div>
+            <span class="chip">${shop.offer}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function setPartnerMode(mode) {
+      state.partnerMode = mode;
+      document.querySelectorAll("[data-partner-mode]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.partnerMode === mode);
+      });
+      document.getElementById("shopForm").classList.toggle("hidden", mode !== "shop");
+      document.getElementById("receiverForm").classList.toggle("hidden", mode !== "receiver");
+    }
+
+    function saveUserPlaces() {
+      localStorage.setItem("ecosort_places", JSON.stringify(places.slice(defaultPlaces.length)));
+    }
+
+    function saveUserPartners() {
+      localStorage.setItem("ecosort_partners", JSON.stringify(partners.slice(defaultPartners.length)));
+    }
+
+    function initials(name) {
+      return name.split(/\s+/).filter(Boolean).slice(0, 2).map(word => word[0]).join("").toUpperCase() || "ES";
+    }
+
+    function registerShop(event) {
+      event.preventDefault();
+      const shop = {
+        name: document.getElementById("shopName").value.trim(),
+        phone: document.getElementById("shopPhone").value.trim(),
+        address: document.getElementById("shopAddress").value.trim(),
+        offer: document.getElementById("shopOffer").value.trim(),
+        kind: document.getElementById("shopKind").value.trim(),
+        icon: initials(document.getElementById("shopName").value),
+        color: ["", "blue", "amber", "violet"][partners.length % 4]
+      };
+      partners.push(shop);
+      saveUserPartners();
+      renderPartners();
+      event.target.reset();
+      document.getElementById("joinMessage").textContent = `${shop.name} добавлен во вкладку "Партнёры".`;
+      switchTab("partners");
+    }
+
+    function registerReceiver(event) {
+      event.preventDefault();
+      const place = {
+        name: document.getElementById("receiverName").value.trim(),
+        phone: document.getElementById("receiverPhone").value.trim(),
+        area: document.getElementById("receiverArea").value.trim(),
+        distance: document.getElementById("receiverDistance").value.trim(),
+        hours: document.getElementById("receiverHours").value.trim(),
+        points: Number(document.getElementById("receiverPoints").value) || 150,
+        lat: null,
+        lng: null,
+        accepts: document.getElementById("receiverAccepts").value.trim()
+      };
+      places.push(place);
+      state.selectedPlace = places.length - 1;
+      saveUserPlaces();
+      renderPlaces();
+      event.target.reset();
+      document.getElementById("joinMessage").textContent = `${place.name} добавлен на карту пунктов приёма.`;
+      switchTab("places");
+    }
+
+    function renderRewards() {
+      document.getElementById("rewardList").innerHTML = rewards.map((reward, index) => `
+        <div class="list-card">
+          <strong>${reward.title}</strong>
+          <div class="meta"><span class="chip">${reward.cost} баллов</span></div>
+          <button class="btn" data-reward="${index}" ${state.points < reward.cost ? "disabled" : ""}>Активировать</button>
+        </div>
+      `).join("");
+
+      document.querySelectorAll("[data-reward]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const reward = rewards[Number(btn.dataset.reward)];
+          if (state.points < reward.cost) return;
+          state.points -= reward.cost;
+          updateStats();
+          renderRewards();
+          alert(`Купон активирован: ${reward.title}`);
+        });
+      });
+    }
+
+    async function startCamera() {
+      try {
+        state.stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" } },
+          audio: false
+        });
+        video.srcObject = state.stream;
+        video.classList.remove("hidden");
+        photoCanvas.classList.add("hidden");
+        emptyState.classList.add("hidden");
+        startCameraBtn.disabled = true;
+        captureBtn.disabled = false;
+        stopCameraBtn.disabled = false;
+        clearOverlay();
+      } catch (error) {
+        analysisSummary.textContent = "Камера недоступна. Разрешите доступ к камере в браузере или загрузите фото из галереи.";
+      }
+    }
+
+    function stopCamera() {
+      if (state.stream) {
+        state.stream.getTracks().forEach(track => track.stop());
+        state.stream = null;
+      }
+      video.srcObject = null;
+      video.classList.add("hidden");
+      startCameraBtn.disabled = false;
+      captureBtn.disabled = true;
+      stopCameraBtn.disabled = true;
+    }
+
+    function capturePhoto() {
+      if (!video.videoWidth) return;
+      drawToPhotoCanvas(video, video.videoWidth, video.videoHeight);
+      stopCamera();
+      runAnalysis();
+    }
+
+    function loadFile(file) {
+      const img = new Image();
+      img.onload = () => {
+        drawToPhotoCanvas(img, img.naturalWidth, img.naturalHeight);
+        runAnalysis();
+        URL.revokeObjectURL(img.src);
+      };
+      img.src = URL.createObjectURL(file);
+    }
+
+    function drawToPhotoCanvas(source, width, height) {
+      const max = 1280;
+      const scale = Math.min(1, max / Math.max(width, height));
+      photoCanvas.width = Math.round(width * scale);
+      photoCanvas.height = Math.round(height * scale);
+      const ctx = photoCanvas.getContext("2d");
+      ctx.clearRect(0, 0, photoCanvas.width, photoCanvas.height);
+      ctx.drawImage(source, 0, 0, photoCanvas.width, photoCanvas.height);
+      photoCanvas.classList.remove("hidden");
+      video.classList.add("hidden");
+      emptyState.classList.add("hidden");
+    }
+
+    function createDemoPhoto() {
+      photoCanvas.width = 1100;
+      photoCanvas.height = 760;
+      const ctx = photoCanvas.getContext("2d");
+      ctx.fillStyle = "#edf3ed";
+      ctx.fillRect(0, 0, photoCanvas.width, photoCanvas.height);
+      ctx.fillStyle = "rgba(255,255,255,.82)";
+      roundRect(ctx, 180, 110, 740, 560, 42);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(23,33,27,.15)";
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      drawBlob(ctx, 285, 245, 170, 86, "#d8b322", -0.28);
+      drawBlob(ctx, 640, 230, 118, 118, "#eadcc5", 0);
+      drawBlob(ctx, 470, 470, 150, 104, "#684831", 0.08);
+      drawBlob(ctx, 720, 485, 150, 96, "#c7b58d", 0.22, true);
+      drawBlob(ctx, 330, 520, 150, 92, "#4f86c7", -0.08, true);
+      photoCanvas.classList.remove("hidden");
+      video.classList.add("hidden");
+      emptyState.classList.add("hidden");
+      runAnalysis();
+    }
+
+    function drawBlob(ctx, x, y, w, h, color, rotate, rectangular = false) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rotate);
+      ctx.fillStyle = color;
+      if (rectangular) {
+        roundRect(ctx, -w / 2, -h / 2, w, h, 16);
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.ellipse(0, 0, w / 2, h / 2, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function clearOverlay() {
+      const ctx = analysisCanvas.getContext("2d");
+      analysisCanvas.width = analysisCanvas.clientWidth || 1;
+      analysisCanvas.height = analysisCanvas.clientHeight || 1;
+      ctx.clearRect(0, 0, analysisCanvas.width, analysisCanvas.height);
+    }
+
+    async function runAnalysis() {
+      let detections = [];
+      submitWasteBtn.disabled = true;
+      clearOverlay();
+
+      if (hasRoboflowConfig()) {
+        try {
+          updateModelStatus("AI анализирует...");
+          analysisSummary.textContent = "Анализируем фото моделью EcoSort...";
+          detections = await detectWasteWithRoboflow(photoCanvas);
+          updateModelStatus();
+        } catch (error) {
+          updateModelStatus("AI: повторите фото");
+          state.lastDetections = [];
+          state.analysisRejected = true;
+          clearOverlay();
+          renderRejected("AI-анализ сейчас не смог обработать фото. Попробуйте другое освещение, фото из галереи или повторите снимок.");
+          return;
+        }
+      } else {
+        detections = detectWaste(photoCanvas);
+      }
+
+      const verdict = validateCompostPhoto(detections);
+      if (!verdict.ok) {
+        state.lastDetections = [];
+        state.analysisRejected = true;
+        clearOverlay();
+        renderRejected(verdict.reason);
+        submitWasteBtn.disabled = true;
+        return;
+      }
+      state.analysisRejected = false;
+      state.lastDetections = detections;
+      drawDetections(detections);
+      renderAnalysis(detections);
+      submitWasteBtn.disabled = detections.filter(d => d.type !== "contaminant").length === 0;
+    }
+
+    async function detectWasteWithRoboflow(canvas) {
+      const endpoint = new URL(`${roboflowConfig.apiUrl}/${roboflowConfig.model}/${roboflowConfig.version}`);
+      endpoint.searchParams.set("api_key", roboflowConfig.apiKey);
+      endpoint.searchParams.set("format", "json");
+      endpoint.searchParams.set("confidence", String(roboflowConfig.confidence));
+      endpoint.searchParams.set("overlap", "30");
+
+      const imageBase64 = canvas.toDataURL("image/jpeg", .86).split(",")[1];
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: imageBase64
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const result = await response.json();
+      if (!Array.isArray(result.predictions)) {
+        throw new Error("в ответе нет predictions");
+      }
+
+      return result.predictions
+        .map(prediction => normalizeRoboflowPrediction(prediction, result.image || canvas))
+        .filter(Boolean)
+        .slice(0, 12);
+    }
+
+    function normalizeRoboflowPrediction(prediction, imageInfo) {
+      const sourceW = Number(imageInfo.width) || photoCanvas.width;
+      const sourceH = Number(imageInfo.height) || photoCanvas.height;
+      const boxW = Number(prediction.width);
+      const boxH = Number(prediction.height);
+      const centerX = Number(prediction.x);
+      const centerY = Number(prediction.y);
+      if (!sourceW || !sourceH || !boxW || !boxH) return null;
+
+      const label = String(prediction.class || prediction.class_name || "объект");
+      const mapped = mapRoboflowClass(label);
+      return {
+        ...mapped,
+        label,
+        source: "roboflow",
+        confidence: Number(prediction.confidence) || 0,
+        x: Math.max(0, (centerX - boxW / 2) / sourceW),
+        y: Math.max(0, (centerY - boxH / 2) / sourceH),
+        w: Math.min(1, boxW / sourceW),
+        h: Math.min(1, boxH / sourceH)
+      };
+    }
+
+    function mapRoboflowClass(label) {
+      const name = label.toLowerCase();
+      if (/plastic|bottle|bag|wrapper|metal|glass|can|пласт|бутыл|пакет|упаков|стекл|металл|банка/.test(name)) {
+        return { type: "contaminant", color: "#c94b42" };
+      }
+      if (/paper|cardboard|leaf|leaves|dry|carton|бумаг|картон|лист|сух/.test(name)) {
+        return { type: "dry", color: "#d99b20" };
+      }
+      return { type: "organic", color: "#1f8f55" };
+    }
+
+    function detectWaste(canvas) {
+      const sampleW = 220;
+      const sampleH = Math.round(canvas.height / canvas.width * sampleW);
+      const off = document.createElement("canvas");
+      off.width = sampleW;
+      off.height = sampleH;
+      const ctx = off.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(canvas, 0, 0, sampleW, sampleH);
+      const image = ctx.getImageData(0, 0, sampleW, sampleH);
+      const data = image.data;
+      const visited = new Uint8Array(sampleW * sampleH);
+      const detections = [];
+      const minArea = Math.max(28, Math.round(sampleW * sampleH * .002));
+
+      function pixelClass(index) {
+        const r = data[index], g = data[index + 1], b = data[index + 2];
+        const [h, s, v] = rgbToHsv(r, g, b);
+        if (v < .18 || s < .12) return null;
+        if (h >= 38 && h <= 74 && s > .32 && v > .35) return "organic_yellow";
+        if (h >= 12 && h <= 38 && s > .22 && v > .22) return "organic_brown";
+        if (h >= 75 && h <= 155 && s > .22 && v > .25) return "organic_green";
+        if (h >= 18 && h <= 55 && s <= .32 && v > .42) return "dry";
+        if (h >= 190 && h <= 245 && s > .24 && v > .28) return "contaminant_blue";
+        if ((h <= 10 || h >= 340) && s > .28 && v > .28) return "contaminant_red";
+        if (s < .2 && v > .58) return "dry";
+        return null;
+      }
+
+      for (let y = 0; y < sampleH; y++) {
+        for (let x = 0; x < sampleW; x++) {
+          const pos = y * sampleW + x;
+          if (visited[pos]) continue;
+          const cls = pixelClass(pos * 4);
+          if (!cls) {
+            visited[pos] = 1;
+            continue;
+          }
+          const queue = [pos];
+          visited[pos] = 1;
+          let qi = 0, area = 0, minX = x, maxX = x, minY = y, maxY = y;
+          const counts = {};
+          while (qi < queue.length) {
+            const p = queue[qi++];
+            const px = p % sampleW;
+            const py = Math.floor(p / sampleW);
+            const current = pixelClass(p * 4);
+            if (!current) continue;
+            counts[current] = (counts[current] || 0) + 1;
+            area++;
+            minX = Math.min(minX, px); maxX = Math.max(maxX, px);
+            minY = Math.min(minY, py); maxY = Math.max(maxY, py);
+            const neighbors = [p - 1, p + 1, p - sampleW, p + sampleW];
+            for (const n of neighbors) {
+              if (n < 0 || n >= visited.length || visited[n]) continue;
+              const nx = n % sampleW;
+              if (Math.abs(nx - px) > 1) continue;
+              const nextClass = pixelClass(n * 4);
+              if (nextClass) {
+                visited[n] = 1;
+                queue.push(n);
+              }
+            }
+          }
+
+          if (area >= minArea) {
+            const dominant = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
+            const mapped = mapClass(dominant);
+            detections.push({
+              ...mapped,
+              confidence: Math.min(.96, .52 + area / (sampleW * sampleH) * 6),
+              x: minX / sampleW,
+              y: minY / sampleH,
+              w: (maxX - minX + 1) / sampleW,
+              h: (maxY - minY + 1) / sampleH
+            });
+          }
+        }
+      }
+
+      return mergeDetections(detections)
+        .filter(d => d.w > .035 && d.h > .035 && d.w * d.h < .34)
+        .slice(0, 8);
+    }
+
+    function validateCompostPhoto(detections) {
+      const organic = detections.filter(d => d.type === "organic");
+      const dry = detections.filter(d => d.type === "dry");
+      const useful = [...organic, ...dry];
+      const organicArea = organic.reduce((sum, d) => sum + d.w * d.h, 0);
+      const usefulArea = useful.reduce((sum, d) => sum + d.w * d.h, 0);
+      const largest = detections.reduce((max, d) => Math.max(max, d.w * d.h), 0);
+      const averageConfidence = useful.length
+        ? useful.reduce((sum, d) => sum + d.confidence, 0) / useful.length
+        : 0;
+      const fromRoboflow = detections.some(d => d.source === "roboflow");
+
+      if (!detections.length || !useful.length) {
+        return { ok: false, reason: "На фото не видно органических отходов. Сфотографируйте пакет с очистками крупнее и при хорошем освещении." };
+      }
+      if (!organic.length) {
+        return { ok: false, reason: "Похоже, на фото нет компостируемой органики. Добавьте овощные/фруктовые очистки, скорлупу, чай или кофейную гущу и переснимите." };
+      }
+      if (organicArea < .012 || usefulArea < .018) {
+        return { ok: false, reason: "Объекты слишком мелкие или далеко. Переснимите пакет ближе, чтобы отходы занимали большую часть кадра." };
+      }
+      if (!fromRoboflow && (largest > .32 || usefulArea > .58)) {
+        return { ok: false, reason: "Кадр похож на комнату или фон, а не на пакет с отходами. Наведите камеру только на отходы и переснимите." };
+      }
+      if (averageConfidence < .58) {
+        return { ok: false, reason: "Модель не уверена, что видит компостируемые отходы. Попробуйте другое освещение или фото из галереи." };
+      }
+      return { ok: true };
+    }
+
+    function mapClass(cls) {
+      if (cls === "dry") return { label: "бумага/сухая фракция", type: "dry", color: "#d99b20" };
+      if (cls.startsWith("contaminant")) return { label: "пластик/упаковка", type: "contaminant", color: "#c94b42" };
+      if (cls === "organic_brown") return { label: "кофе/чай/органика", type: "organic", color: "#1f8f55" };
+      if (cls === "organic_yellow") return { label: "фруктовые очистки", type: "organic", color: "#1f8f55" };
+      return { label: "растительная органика", type: "organic", color: "#1f8f55" };
+    }
+
+    function mergeDetections(items) {
+      const merged = [];
+      for (const item of items.sort((a, b) => b.w * b.h - a.w * a.h)) {
+        const existing = merged.find(m => m.type === item.type && overlap(m, item) > .18);
+        if (!existing) {
+          merged.push(item);
+        } else {
+          const x1 = Math.min(existing.x, item.x);
+          const y1 = Math.min(existing.y, item.y);
+          const x2 = Math.max(existing.x + existing.w, item.x + item.w);
+          const y2 = Math.max(existing.y + existing.h, item.y + item.h);
+          existing.x = x1; existing.y = y1; existing.w = x2 - x1; existing.h = y2 - y1;
+          existing.confidence = Math.max(existing.confidence, item.confidence);
+        }
+      }
+      return merged;
+    }
+
+    function overlap(a, b) {
+      const x1 = Math.max(a.x, b.x);
+      const y1 = Math.max(a.y, b.y);
+      const x2 = Math.min(a.x + a.w, b.x + b.w);
+      const y2 = Math.min(a.y + a.h, b.y + b.h);
+      const inter = Math.max(0, x2 - x1) * Math.max(0, y2 - y1);
+      const area = Math.min(a.w * a.h, b.w * b.h);
+      return area ? inter / area : 0;
+    }
+
+    function rgbToHsv(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      const d = max - min;
+      let h = 0;
+      if (d !== 0) {
+        if (max === r) h = ((g - b) / d) % 6;
+        else if (max === g) h = (b - r) / d + 2;
+        else h = (r - g) / d + 4;
+        h *= 60;
+        if (h < 0) h += 360;
+      }
+      const s = max === 0 ? 0 : d / max;
+      return [h, s, max];
+    }
+
+    function drawDetections(detections) {
+      const rect = photoCanvas.getBoundingClientRect();
+      analysisCanvas.width = rect.width;
+      analysisCanvas.height = rect.height;
+      const ctx = analysisCanvas.getContext("2d");
+      ctx.clearRect(0, 0, analysisCanvas.width, analysisCanvas.height);
+
+      const canvasRatio = photoCanvas.width / photoCanvas.height;
+      const boxRatio = rect.width / rect.height;
+      let drawW = rect.width, drawH = rect.height, offsetX = 0, offsetY = 0;
+      if (canvasRatio > boxRatio) {
+        drawH = rect.width / canvasRatio;
+        offsetY = (rect.height - drawH) / 2;
+      } else {
+        drawW = rect.height * canvasRatio;
+        offsetX = (rect.width - drawW) / 2;
+      }
+
+      detections.forEach(d => {
+        const x = offsetX + d.x * drawW;
+        const y = offsetY + d.y * drawH;
+        const w = d.w * drawW;
+        const h = d.h * drawH;
+        ctx.strokeStyle = d.color;
+        ctx.lineWidth = 3;
+        ctx.strokeRect(x, y, w, h);
+        const text = `${d.label} ${Math.round(d.confidence * 100)}%`;
+        ctx.font = "700 13px Segoe UI, Arial";
+        const tw = ctx.measureText(text).width + 14;
+        ctx.fillStyle = d.color;
+        ctx.fillRect(x, Math.max(0, y - 27), tw, 24);
+        ctx.fillStyle = "#fff";
+        ctx.fillText(text, x + 7, Math.max(17, y - 10));
+      });
+    }
+
+    function renderRejected(reason) {
+      analysisSummary.textContent = "Фото отклонено: это не похоже на пакет с органическими отходами.";
+      resultList.innerHTML = `
+        <div class="result-row">
+          <span>Статус анализа</span>
+          <span class="bad">переснять</span>
+        </div>
+      `;
+      balanceTip.className = "tip";
+      balanceTip.textContent = reason;
+    }
+
+    function renderAnalysis(detections) {
+      balanceTip.className = "tip";
+      if (!detections.length) {
+        analysisSummary.textContent = "Объекты не найдены. Попробуйте более светлое фото, крупнее снимите пакет или используйте демо-фото.";
+        resultList.innerHTML = "";
+        balanceTip.textContent = "Совет появится после распознавания объектов.";
+        return;
+      }
+      const organic = detections.filter(d => d.type === "organic").length;
+      const dry = detections.filter(d => d.type === "dry").length;
+      const contaminants = detections.filter(d => d.type === "contaminant").length;
+      const score = Math.max(20, Math.min(96, 52 + organic * 12 + dry * 10 - contaminants * 18));
+      analysisSummary.textContent = `Найдено: органика ${organic}, сухая фракция ${dry}, примеси ${contaminants}. Готовность смеси: ${score}%.`;
+      resultList.innerHTML = detections.map(d => `
+        <div class="result-row">
+          <span>${d.label}</span>
+          <span class="${d.type === "contaminant" ? "bad" : d.type === "dry" ? "warn" : "ok"}">${Math.round(d.confidence * 100)}%</span>
+        </div>
+      `).join("");
+
+      if (contaminants > 0) {
+        balanceTip.textContent = "Перед сдачей уберите пластик или упаковку. После этого смесь можно отнести в компостный пункт.";
+      } else if (organic > 0 && dry === 0) {
+        balanceTip.textContent = "Органика подходит, но добавьте немного сухой бумаги, листьев или картона для лучшего компостного баланса.";
+      } else if (organic > 0 && dry > 0) {
+        balanceTip.textContent = "Хороший баланс: есть влажная органика и сухая фракция. Можно сдавать в ближайший пункт приёма.";
+      } else {
+        balanceTip.textContent = "Добавьте пищевую органику: очистки овощей и фруктов, скорлупу, чай или кофейную гущу.";
+      }
+    }
+
+    function submitWaste() {
+      const accepted = state.lastDetections.filter(d => d.type !== "contaminant").length;
+      if (!accepted) return;
+      const kg = Math.max(1, Math.round(accepted * 1.4));
+      const points = places[state.selectedPlace].points;
+      state.points += points;
+      state.userKg += kg;
+      state.streak += 1;
+      updateStats();
+      renderRewards();
+      submitWasteBtn.disabled = true;
+      balanceTip.textContent = `Сдача засчитана: +${points} баллов и примерно ${kg} кг органики в вашей статистике.`;
+      balanceTip.className = "success";
+    }
+
+    startCameraBtn.addEventListener("click", startCamera);
+    captureBtn.addEventListener("click", capturePhoto);
+    stopCameraBtn.addEventListener("click", stopCamera);
+    demoBtn.addEventListener("click", createDemoPhoto);
+    fileInput.addEventListener("change", event => {
+      const file = event.target.files && event.target.files[0];
+      if (file) loadFile(file);
+      event.target.value = "";
+    });
+    submitWasteBtn.addEventListener("click", submitWaste);
+    document.querySelectorAll("[data-partner-mode]").forEach(btn => {
+      btn.addEventListener("click", () => setPartnerMode(btn.dataset.partnerMode));
+    });
+    document.getElementById("shopForm").addEventListener("submit", registerShop);
+    document.getElementById("receiverForm").addEventListener("submit", registerReceiver);
+    window.addEventListener("resize", () => {
+      if (state.lastDetections.length && !photoCanvas.classList.contains("hidden")) {
+        drawDetections(state.lastDetections);
+      }
+    });
+
+    renderPlaces();
+    renderPartners();
+    renderRewards();
+    updateStats();
+    updateModelStatus();
+  </script>
+</body>
+</html>
